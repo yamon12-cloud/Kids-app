@@ -1,0 +1,1039 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>עוזר היום שלי</title>
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;600;800;900&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #F5F7FA;
+  --primary: #FF6B35;
+  --primary-light: #FFF0EB;
+  --success: #3DBE7A;
+  --success-light: #EAF8F1;
+  --card: #FFFFFF;
+  --text: #1A1A2E;
+  --soft: #9AA0B2;
+  --radius: 20px;
+  --shadow: 0 4px 24px rgba(0,0,0,0.08);
+}
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+body { font-family: 'Heebo', sans-serif; background: var(--bg); min-height: 100vh; overflow-x: hidden; }
+
+/* ── SCREENS ── */
+.screen { display: none; min-height: 100vh; }
+.screen.active { display: block; }
+
+/* ══════════════════════════════
+   HOME SCREEN
+══════════════════════════════ */
+#homeScreen {
+  background: linear-gradient(160deg, #FF6B35 0%, #FF9A5C 45%, #FFD4B8 100%);
+  min-height: 100vh;
+  display: none;
+  flex-direction: column;
+  padding-bottom: 30px;
+}
+#homeScreen.active { display: flex; }
+
+.home-top {
+  padding: 52px 24px 24px;
+  display: flex; align-items: center; justify-content: space-between;
+}
+.home-greeting h1 {
+  color: white; font-size: 30px; font-weight: 900; line-height: 1.2;
+}
+.home-greeting p {
+  color: rgba(255,255,255,0.85); font-size: 16px; margin-top: 4px; font-weight: 600;
+}
+.home-avatar {
+  width: 72px; height: 72px; border-radius: 50%;
+  background: rgba(255,255,255,0.25);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 38px;
+  border: 3px solid rgba(255,255,255,0.4);
+}
+
+/* Daily summary card */
+.summary-card {
+  margin: 0 20px 24px;
+  background: rgba(255,255,255,0.22);
+  border-radius: 24px;
+  padding: 20px;
+  backdrop-filter: blur(8px);
+  border: 1.5px solid rgba(255,255,255,0.3);
+}
+.summary-title {
+  color: rgba(255,255,255,0.9); font-size: 13px; font-weight: 700;
+  letter-spacing: .5px; margin-bottom: 14px;
+}
+.summary-tasks {
+  display: flex; gap: 10px;
+}
+.summary-task {
+  flex: 1; background: rgba(255,255,255,0.2); border-radius: 14px;
+  padding: 10px 8px; text-align: center;
+  border: 1.5px solid rgba(255,255,255,0.25);
+  cursor: pointer; transition: all .2s;
+}
+.summary-task:active { transform: scale(.96); }
+.summary-task.done-task { background: rgba(61,190,122,0.3); border-color: rgba(61,190,122,0.5); }
+.summary-task-icon { font-size: 26px; }
+.summary-task-name { color: white; font-size: 11px; font-weight: 800; margin-top: 4px; line-height: 1.2; }
+.summary-task-prog { color: rgba(255,255,255,0.8); font-size: 10px; font-weight: 600; margin-top: 2px; }
+
+/* Main nav grid */
+.home-nav {
+  flex: 1;
+  background: var(--bg);
+  border-radius: 32px 32px 0 0;
+  padding: 28px 20px 20px;
+}
+.home-nav-title {
+  font-size: 14px; font-weight: 700; color: var(--soft);
+  letter-spacing: .5px; margin-bottom: 16px;
+}
+.nav-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+}
+.nav-card {
+  background: var(--card); border-radius: var(--radius);
+  padding: 22px 18px;
+  box-shadow: var(--shadow);
+  cursor: pointer; transition: all .2s cubic-bezier(.34,1.56,.64,1);
+  border: 2.5px solid transparent;
+  display: flex; flex-direction: column; gap: 10px;
+  position: relative; overflow: hidden;
+}
+.nav-card:active { transform: scale(.96); }
+.nav-card.tasks { border-color: var(--primary); }
+.nav-card.progress-card { border-color: #5B8FFF; }
+.nav-card.settings { border-color: #A855F7; }
+.nav-card-icon { font-size: 38px; }
+.nav-card-title { font-size: 17px; font-weight: 900; color: var(--text); }
+.nav-card-sub { font-size: 12px; color: var(--soft); font-weight: 600; line-height: 1.4; }
+.nav-card-badge {
+  position: absolute; top: 14px; left: 14px;
+  background: var(--primary); color: white;
+  font-size: 11px; font-weight: 800;
+  padding: 3px 8px; border-radius: 50px;
+}
+.nav-card.progress-card .nav-card-badge { background: #5B8FFF; }
+.nav-card.settings .nav-card-badge { background: #A855F7; }
+
+/* ══════════════════════════════
+   TASKS SCREEN
+══════════════════════════════ */
+.app-header {
+  background: linear-gradient(135deg, #FF6B35, #FF9A5C);
+  padding: 18px 20px 0;
+  position: sticky; top: 0; z-index: 100;
+  box-shadow: 0 4px 20px rgba(255,107,53,0.35);
+}
+.app-header-top {
+  display: flex; align-items: center; justify-content: space-between;
+  padding-bottom: 14px;
+}
+.back-btn {
+  background: rgba(255,255,255,0.2); border: none; border-radius: 50%;
+  width: 38px; height: 38px; display: flex; align-items: center; justify-content: center;
+  cursor: pointer; font-size: 18px; color: white; flex-shrink: 0;
+  transition: background .2s;
+}
+.back-btn:active { background: rgba(255,255,255,0.35); }
+.header-title-wrap { flex: 1; padding: 0 12px; }
+.header-title-wrap h1 { color: white; font-size: 20px; font-weight: 900; }
+.header-title-wrap p { color: rgba(255,255,255,0.85); font-size: 12px; margin-top: 2px; }
+.mode-strip { display: flex; gap: 8px; padding: 0 0 14px; }
+.mode-btn {
+  flex: 1; padding: 9px 0; border: none;
+  background: rgba(255,255,255,0.2);
+  color: rgba(255,255,255,0.8);
+  font-family: 'Heebo', sans-serif; font-size: 14px; font-weight: 700;
+  border-radius: 50px; cursor: pointer; transition: all .25s;
+}
+.mode-btn.active { background: white; color: var(--primary); box-shadow: 0 2px 8px rgba(0,0,0,0.15); }
+
+/* RING */
+.ring-wrap { display: flex; flex-direction: column; align-items: center; gap: 3px; }
+.ring { position: relative; width: 54px; height: 54px; }
+.ring svg { transform: rotate(-90deg); }
+.ring circle { fill: none; stroke-width: 6; }
+.ring-bg { stroke: rgba(255,255,255,0.25); }
+.ring-prog { stroke: white; stroke-linecap: round; stroke-dasharray: 138; stroke-dashoffset: 138; transition: stroke-dashoffset .5s ease; }
+.ring-num { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; color: white; font-size: 12px; font-weight: 800; }
+.ring-label { color: rgba(255,255,255,0.9); font-size: 10px; font-weight: 700; }
+
+/* TASK SELECTOR */
+.task-selector {
+  padding: 14px 14px 6px;
+  display: flex; gap: 10px; overflow-x: auto; scrollbar-width: none;
+}
+.task-selector::-webkit-scrollbar { display: none; }
+.task-tab {
+  flex-shrink: 0; display: flex; flex-direction: column; align-items: center; gap: 4px;
+  background: white; border-radius: 16px; padding: 10px 16px;
+  box-shadow: var(--shadow); border: 2.5px solid transparent;
+  cursor: pointer; transition: all .25s;
+}
+.task-tab.active { border-color: var(--primary); background: var(--primary-light); }
+.task-tab.done-tab { border-color: var(--success); background: var(--success-light); }
+.task-tab-icon { font-size: 24px; }
+.task-tab-name { font-size: 11px; font-weight: 800; color: var(--text); }
+.task-tab.active .task-tab-name { color: var(--primary); }
+.task-tab.done-tab .task-tab-name { color: var(--success); }
+.task-tab-prog { font-size: 10px; color: var(--soft); font-weight: 600; }
+
+/* PARENT BADGE */
+.parent-badge {
+  display: none; margin: 6px 14px;
+  background: #FFF3CD; border: 1.5px solid #FFC107;
+  border-radius: 12px; padding: 10px 14px;
+  font-size: 13px; color: #7A5800; font-weight: 600;
+  align-items: center; gap: 8px;
+}
+
+/* STEPS */
+.steps { padding: 8px 14px 100px; display: flex; flex-direction: column; gap: 11px; }
+
+/* CARD */
+.card {
+  background: var(--card); border-radius: var(--radius);
+  display: flex; align-items: stretch;
+  box-shadow: var(--shadow); border: 3px solid transparent;
+  overflow: hidden;
+  transition: border-color .3s, transform .3s, box-shadow .3s, opacity .3s;
+}
+.card.locked { opacity: 0.38; }
+.card.active { border-color: var(--primary); transform: scale(1.012); box-shadow: 0 8px 32px rgba(255,107,53,0.2); }
+.card.done { border-color: var(--success); background: var(--success-light); }
+.card-img {
+  width: 110px; min-width: 110px; height: 110px;
+  position: relative; overflow: hidden; flex-shrink: 0; cursor: pointer;
+}
+.img-display {
+  width: 100%; height: 100%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 52px; background: #F0F4FF; transition: filter .3s;
+}
+.img-display img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.card.done .img-display { filter: brightness(.82) saturate(.65); }
+.card.locked .img-display { filter: grayscale(1); }
+.card-img::after {
+  content: ''; position: absolute; inset: 0;
+  background: rgba(255,107,53,0.18); opacity: 0; transition: opacity .15s; pointer-events: none;
+}
+.card-img:active::after { opacity: 1; }
+.upload-bar {
+  display: none; position: absolute; bottom: 0; left: 0; right: 0;
+  background: rgba(0,0,0,0.62); padding: 6px;
+  align-items: center; justify-content: center; z-index: 3; cursor: pointer;
+}
+.upload-bar span { color: white; font-size: 11px; font-weight: 700; }
+.img-check {
+  position: absolute; inset: 0; z-index: 4;
+  display: flex; align-items: center; justify-content: center;
+  background: rgba(61,190,122,0.4); opacity: 0; transition: opacity .3s; pointer-events: none;
+}
+.img-check svg { width: 42px; height: 42px; }
+.img-check path { stroke: white; stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; fill: none; stroke-dasharray: 40; stroke-dashoffset: 40; transition: stroke-dashoffset .4s ease .1s; }
+.card.done .img-check { opacity: 1; }
+.card.done .img-check path { stroke-dashoffset: 0; }
+.card-body { flex: 1; padding: 14px 10px 14px 6px; display: flex; flex-direction: column; justify-content: center; }
+.step-label { font-size: 11px; font-weight: 700; color: var(--soft); letter-spacing: .5px; margin-bottom: 4px; }
+.card.active .step-label { color: var(--primary); }
+.card.done .step-label { color: var(--success); }
+.step-name { font-size: 20px; font-weight: 900; color: var(--text); line-height: 1.2; }
+.step-hint { font-size: 13px; color: var(--soft); margin-top: 5px; line-height: 1.4; }
+.done-btn {
+  width: 52px; height: 52px; border-radius: 50%;
+  border: 3px solid #E0E0E0; background: white;
+  display: flex; align-items: center; justify-content: center;
+  cursor: pointer; margin: auto 14px; flex-shrink: 0;
+  transition: all .25s cubic-bezier(.34,1.56,.64,1);
+}
+.card.active .done-btn { border-color: var(--primary); background: var(--primary); box-shadow: 0 4px 18px rgba(255,107,53,0.45); animation: btnPulse 1.6s infinite; }
+.card.done .done-btn { border-color: var(--success); background: var(--success); }
+.card.locked .done-btn { cursor: default; }
+@keyframes btnPulse { 0%,100%{box-shadow:0 4px 18px rgba(255,107,53,0.45);}50%{box-shadow:0 4px 28px rgba(255,107,53,0.7);} }
+.btn-check { display: none; width: 22px; height: 22px; }
+.card.active .btn-check, .card.done .btn-check { display: block; }
+.btn-check path { stroke: white; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; fill: none; stroke-dasharray: 30; stroke-dashoffset: 30; transition: stroke-dashoffset .35s ease; }
+.card.done .btn-check path { stroke-dashoffset: 0; }
+
+/* BOTTOM BAR */
+.bottom-bar {
+  position: fixed; bottom: 0; left: 0; right: 0;
+  background: white; padding: 12px 20px 22px;
+  box-shadow: 0 -3px 18px rgba(0,0,0,0.07);
+  display: flex; align-items: center; gap: 12px; z-index: 50;
+}
+.bar-text { font-size: 13px; font-weight: 700; color: var(--soft); white-space: nowrap; }
+.bar-track { flex: 1; height: 8px; background: #EAECF0; border-radius: 99px; overflow: hidden; }
+.bar-fill { height: 100%; background: linear-gradient(90deg, var(--primary), #FFAC6B); border-radius: 99px; transition: width .5s ease; width: 0%; }
+
+/* ══════════════════════════════
+   PROGRESS SCREEN
+══════════════════════════════ */
+#progressScreen .app-header { background: linear-gradient(135deg, #5B8FFF, #3B5FCC); box-shadow: 0 4px 20px rgba(91,143,255,0.35); }
+#progressScreen .app-header .mode-strip { display: none; }
+.progress-body { padding: 20px 16px 40px; }
+.progress-section-title { font-size: 13px; font-weight: 700; color: var(--soft); letter-spacing: .5px; margin-bottom: 12px; margin-top: 20px; }
+.progress-task-card {
+  background: var(--card); border-radius: var(--radius);
+  padding: 18px 20px; box-shadow: var(--shadow);
+  margin-bottom: 12px;
+  display: flex; align-items: center; gap: 16px;
+}
+.ptc-icon { font-size: 36px; flex-shrink: 0; }
+.ptc-info { flex: 1; }
+.ptc-name { font-size: 17px; font-weight: 900; color: var(--text); }
+.ptc-steps { font-size: 13px; color: var(--soft); margin-top: 3px; }
+.ptc-bar { height: 8px; background: #EAECF0; border-radius: 99px; overflow: hidden; margin-top: 10px; }
+.ptc-bar-fill { height: 100%; border-radius: 99px; transition: width .6s ease; }
+.ptc-badge {
+  font-size: 12px; font-weight: 800; padding: 4px 12px;
+  border-radius: 50px; flex-shrink: 0;
+}
+.ptc-badge.done { background: var(--success-light); color: var(--success); }
+.ptc-badge.in-progress { background: var(--primary-light); color: var(--primary); }
+.ptc-badge.not-started { background: #F0F0F0; color: var(--soft); }
+
+/* Stats row */
+.stats-row { display: flex; gap: 12px; margin-bottom: 4px; }
+.stat-card {
+  flex: 1; background: var(--card); border-radius: 16px;
+  padding: 16px 12px; text-align: center; box-shadow: var(--shadow);
+}
+.stat-num { font-size: 32px; font-weight: 900; }
+.stat-label { font-size: 12px; color: var(--soft); font-weight: 600; margin-top: 3px; }
+.stat-card.blue .stat-num { color: #5B8FFF; }
+.stat-card.green .stat-num { color: var(--success); }
+.stat-card.orange .stat-num { color: var(--primary); }
+
+/* ══════════════════════════════
+   SETTINGS SCREEN
+══════════════════════════════ */
+#settingsScreen .app-header { background: linear-gradient(135deg, #A855F7, #7C3AED); box-shadow: 0 4px 20px rgba(168,85,247,0.35); }
+#settingsScreen .app-header .mode-strip { display: none; }
+.settings-body { padding: 20px 16px 40px; }
+.settings-section { margin-bottom: 24px; }
+.settings-section-title { font-size: 13px; font-weight: 700; color: var(--soft); letter-spacing: .5px; margin-bottom: 10px; }
+.settings-row {
+  background: var(--card); border-radius: 16px;
+  box-shadow: var(--shadow); overflow: hidden; margin-bottom: 0;
+}
+.setting-item {
+  display: flex; align-items: center; gap: 14px;
+  padding: 16px 18px; border-bottom: 1px solid #F0F0F0;
+  cursor: pointer; transition: background .15s;
+}
+.setting-item:last-child { border-bottom: none; }
+.setting-item:active { background: #F8F8F8; }
+.setting-icon { font-size: 24px; width: 36px; text-align: center; flex-shrink: 0; }
+.setting-text { flex: 1; }
+.setting-title { font-size: 15px; font-weight: 800; color: var(--text); }
+.setting-sub { font-size: 12px; color: var(--soft); margin-top: 2px; }
+.setting-arrow { color: var(--soft); font-size: 16px; }
+
+/* PIN change */
+.pin-change-hint {
+  background: #F0EBFF; border-radius: 14px; padding: 14px 16px;
+  font-size: 13px; color: #7C3AED; font-weight: 600; margin-top: 10px;
+  line-height: 1.5;
+}
+
+/* ══════════════════════════════
+   OVERLAYS (WIN, PIN, etc.)
+══════════════════════════════ */
+.win-screen {
+  display: none; position: fixed; inset: 0;
+  background: linear-gradient(155deg, #3DBE7A, #26A065);
+  flex-direction: column; align-items: center; justify-content: center;
+  z-index: 400; padding: 40px 32px; text-align: center; overflow: hidden;
+}
+.win-screen.show { display: flex; animation: winIn .4s ease; }
+@keyframes winIn { from{opacity:0;transform:scale(.93);}to{opacity:1;transform:scale(1);} }
+.win-star { font-size: 90px; animation: starPop .55s cubic-bezier(.34,1.56,.64,1) .15s both; }
+@keyframes starPop { from{transform:scale(0) rotate(-30deg);opacity:0;}to{transform:scale(1) rotate(0);opacity:1;} }
+.win-screen h2 { color: white; font-size: 38px; font-weight: 900; margin-top: 16px; animation: fadeUp .4s ease .3s both; }
+.win-screen p { color: rgba(255,255,255,.9); font-size: 18px; margin-top: 8px; line-height: 1.5; animation: fadeUp .4s ease .4s both; }
+@keyframes fadeUp { from{opacity:0;transform:translateY(16px);}to{opacity:1;transform:translateY(0);} }
+.win-btn { margin-top: 28px; background: white; color: #26A065; border: none; border-radius: 50px; padding: 15px 40px; font-size: 18px; font-weight: 900; font-family: 'Heebo',sans-serif; cursor: pointer; box-shadow: 0 8px 28px rgba(0,0,0,0.15); animation: fadeUp .4s ease .5s both; }
+.win-btn:active { transform: scale(.96); }
+.confetti-layer { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+.conf { position: absolute; animation: confDrop linear both; }
+@keyframes confDrop { 0%{transform:translateY(-30px) rotate(0);opacity:1;}100%{transform:translateY(105vh) rotate(720deg);opacity:0;} }
+
+.all-done-screen {
+  display: none; position: fixed; inset: 0;
+  background: linear-gradient(155deg, #5B8FFF, #3B5FCC);
+  flex-direction: column; align-items: center; justify-content: center;
+  z-index: 400; padding: 40px 32px; text-align: center; overflow: hidden;
+}
+.all-done-screen.show { display: flex; animation: winIn .4s ease; }
+
+/* PIN */
+.pin-overlay {
+  display: none; position: fixed; inset: 0; z-index: 500;
+  background: rgba(0,0,0,0.6); backdrop-filter: blur(6px);
+  align-items: center; justify-content: center;
+}
+.pin-overlay.show { display: flex; animation: pinFade .2s ease; }
+@keyframes pinFade { from{opacity:0;}to{opacity:1;} }
+.pin-box {
+  background: white; border-radius: 28px; padding: 32px 28px 24px;
+  text-align: center; width: 300px; max-width: 88vw;
+  box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+  animation: pinPop .3s cubic-bezier(.34,1.56,.64,1);
+}
+@keyframes pinPop { from{transform:scale(.85);opacity:0;}to{transform:scale(1);opacity:1;} }
+.pin-icon { font-size: 44px; margin-bottom: 8px; }
+.pin-box h2 { font-size: 20px; font-weight: 900; color: var(--text); }
+.pin-box p { font-size: 13px; color: var(--soft); margin-top: 5px; margin-bottom: 20px; line-height: 1.5; }
+.pin-dots { display: flex; justify-content: center; gap: 14px; margin-bottom: 22px; }
+.pin-dot { width: 18px; height: 18px; border-radius: 50%; border: 2.5px solid #DDD; background: white; transition: all .2s; }
+.pin-dot.filled { background: var(--primary); border-color: var(--primary); }
+.pin-dot.error { background: #FF4B4B !important; border-color: #FF4B4B !important; animation: pinShake .35s ease; }
+@keyframes pinShake { 0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}75%{transform:translateX(6px)} }
+.pin-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 9px; margin-bottom: 14px; }
+.pin-key { padding: 16px 0; border: none; border-radius: 14px; background: #F5F7FA; font-family: 'Heebo',sans-serif; font-size: 22px; font-weight: 800; color: var(--text); cursor: pointer; transition: all .15s; user-select: none; }
+.pin-key:active { background: var(--primary); color: white; transform: scale(.92); }
+.pin-key.del { font-size: 17px; background: #FFF0EB; color: var(--primary); }
+.pin-key.empty { background: transparent; cursor: default; pointer-events: none; }
+.pin-cancel { background: none; border: none; color: var(--soft); font-family: 'Heebo',sans-serif; font-size: 14px; font-weight: 700; cursor: pointer; padding: 8px 24px; border-radius: 50px; }
+.pin-error-msg { color: #FF4B4B; font-size: 13px; font-weight: 700; height: 18px; margin-bottom: 6px; }
+
+input[type=file] { display: none; }
+</style>
+</head>
+<body>
+
+<!-- ══ HOME SCREEN ══ -->
+<div class="screen active" id="homeScreen">
+  <div class="home-top">
+    <div class="home-greeting">
+      <h1 id="greetingText">בוקר טוב! ☀️</h1>
+      <p>מה עושים היום?</p>
+    </div>
+    <div class="home-avatar">😊</div>
+  </div>
+
+  <!-- Daily tasks summary -->
+  <div class="summary-card">
+    <div class="summary-title">המשימות של היום</div>
+    <div class="summary-tasks" id="summaryTasks"></div>
+  </div>
+
+  <!-- Nav grid -->
+  <div class="home-nav">
+    <div class="home-nav-title">איפה רוצים ללכת?</div>
+    <div class="nav-grid">
+      <div class="nav-card tasks" onclick="goTo('tasksScreen')">
+        <div class="nav-card-icon">✅</div>
+        <div class="nav-card-title">משימות</div>
+        <div class="nav-card-sub">שטיפת כלים, לבוש, שיניים ועוד</div>
+      </div>
+      <div class="nav-card progress-card" onclick="goTo('progressScreen')">
+        <div class="nav-card-icon">📊</div>
+        <div class="nav-card-title">התקדמות</div>
+        <div class="nav-card-sub">כמה השלמת היום</div>
+      </div>
+      <div class="nav-card settings" onclick="openSettings()">
+        <div class="nav-card-icon">⚙️</div>
+        <div class="nav-card-title">הגדרות</div>
+        <div class="nav-card-sub">הורה - שנה תמונות וקוד</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ TASKS SCREEN ══ -->
+<div class="screen" id="tasksScreen">
+  <header class="app-header">
+    <div class="app-header-top">
+      <button class="back-btn" onclick="goHome()">◀</button>
+      <div class="header-title-wrap">
+        <h1 id="headerTitle">🍽️ שטיפת כלים</h1>
+        <p id="headerSub">לחץ על התמונה לשמוע את הצעד</p>
+      </div>
+      <div class="ring-wrap">
+        <div class="ring">
+          <svg width="54" height="54" viewBox="0 0 54 54">
+            <circle class="ring-bg" cx="27" cy="27" r="22"/>
+            <circle class="ring-prog" id="ringProg" cx="27" cy="27" r="22"/>
+          </svg>
+          <div class="ring-num" id="ringNum">0/9</div>
+        </div>
+        <div class="ring-label">צעדים</div>
+      </div>
+    </div>
+    <div class="mode-strip">
+      <button class="mode-btn active" id="btnChild" onclick="setMode('child')">👦 מצב ילד</button>
+      <button class="mode-btn" id="btnParent" onclick="setMode('parent')">🔒 מצב הורה</button>
+    </div>
+  </header>
+
+  <div class="task-selector" id="taskSelector"></div>
+  <div class="parent-badge" id="parentBadge">📸 לחץ על תמונה כדי להחליפה בתמונה מהבית שלך</div>
+  <div class="steps" id="stepsContainer"></div>
+
+  <div class="bottom-bar">
+    <div class="bar-text" id="barText">0 מתוך 9</div>
+    <div class="bar-track"><div class="bar-fill" id="barFill"></div></div>
+  </div>
+</div>
+
+<!-- ══ PROGRESS SCREEN ══ -->
+<div class="screen" id="progressScreen">
+  <header class="app-header">
+    <div class="app-header-top">
+      <button class="back-btn" onclick="goHome()" style="background:rgba(255,255,255,0.2);">◀</button>
+      <div class="header-title-wrap">
+        <h1 style="color:white;font-size:20px;font-weight:900;">📊 התקדמות</h1>
+        <p style="color:rgba(255,255,255,0.85);font-size:12px;margin-top:2px;">הישגים של היום</p>
+      </div>
+    </div>
+  </header>
+  <div class="progress-body" id="progressBody"></div>
+</div>
+
+<!-- ══ SETTINGS SCREEN ══ -->
+<div class="screen" id="settingsScreen">
+  <header class="app-header">
+    <div class="app-header-top">
+      <button class="back-btn" onclick="goHome()" style="background:rgba(255,255,255,0.2);">◀</button>
+      <div class="header-title-wrap">
+        <h1 style="color:white;font-size:20px;font-weight:900;">⚙️ הגדרות הורה</h1>
+        <p style="color:rgba(255,255,255,0.85);font-size:12px;margin-top:2px;">ניהול האפליקציה</p>
+      </div>
+    </div>
+  </header>
+  <div class="settings-body">
+    <div class="settings-section">
+      <div class="settings-section-title">ניהול משימות</div>
+      <div class="settings-row">
+        <div class="setting-item" onclick="goTo('tasksScreen'); setMode('parent')">
+          <div class="setting-icon">📸</div>
+          <div class="setting-text">
+            <div class="setting-title">החלף תמונות</div>
+            <div class="setting-sub">העלה תמונות מהבית לכל צעד</div>
+          </div>
+          <div class="setting-arrow">›</div>
+        </div>
+        <div class="setting-item" onclick="resetConfirm()">
+          <div class="setting-icon">🔄</div>
+          <div class="setting-text">
+            <div class="setting-title">איפוס יומי</div>
+            <div class="setting-sub">התחל את כל המשימות מחדש</div>
+          </div>
+          <div class="setting-arrow">›</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="settings-section">
+      <div class="settings-section-title">אבטחה</div>
+      <div class="settings-row">
+        <div class="setting-item">
+          <div class="setting-icon">🔐</div>
+          <div class="setting-text">
+            <div class="setting-title">קוד הורה</div>
+            <div class="setting-sub">קוד נוכחי: ****</div>
+          </div>
+        </div>
+      </div>
+      <div class="pin-change-hint">
+        💡 כדי לשנות את הקוד, פנה למפתח האפליקציה.<br>בגרסה הבאה אפשר יהיה לשנות ישירות מכאן.
+      </div>
+    </div>
+
+    <div class="settings-section">
+      <div class="settings-section-title">אודות</div>
+      <div class="settings-row">
+        <div class="setting-item">
+          <div class="setting-icon">ℹ️</div>
+          <div class="setting-text">
+            <div class="setting-title">עוזר היום שלי</div>
+            <div class="setting-sub">גרסה 0.1 · בנוי עם ❤️</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- WIN -->
+<div class="win-screen" id="winScreen">
+  <div class="confetti-layer" id="confettiLayer"></div>
+  <div class="win-star" id="winStar">⭐</div>
+  <h2 id="winTitle">כל הכבוד!</h2>
+  <p id="winMsg"></p>
+  <button class="win-btn" id="winBtn">המשך</button>
+</div>
+
+<!-- ALL DONE -->
+<div class="all-done-screen" id="allDoneScreen">
+  <div class="confetti-layer" id="allConfettiLayer"></div>
+  <div style="font-size:90px;animation:starPop .55s cubic-bezier(.34,1.56,.64,1) .15s both">🏆</div>
+  <h2 style="color:white;font-size:36px;font-weight:900;margin-top:16px;animation:fadeUp .4s ease .3s both">סיימת הכל!</h2>
+  <p style="color:rgba(255,255,255,.9);font-size:18px;margin-top:8px;line-height:1.5;animation:fadeUp .4s ease .4s both">השלמת את כל המשימות היום!<br>אתה סופר-גיבור! 🦸⭐</p>
+  <button onclick="restartAll()" style="margin-top:28px;background:white;color:#3B5FCC;border:none;border-radius:50px;padding:15px 40px;font-size:18px;font-weight:900;font-family:'Heebo',sans-serif;cursor:pointer;box-shadow:0 8px 28px rgba(0,0,0,0.15);animation:fadeUp .4s ease .5s both">עוד פעם! 🔄</button>
+</div>
+
+<!-- PIN -->
+<div class="pin-overlay" id="pinOverlay">
+  <div class="pin-box">
+    <div class="pin-icon">🔐</div>
+    <h2 id="pinTitle">מצב הורה</h2>
+    <p id="pinSubtitle">הכנס קוד סודי<br>כדי להיכנס למצב הורה</p>
+    <div class="pin-dots">
+      <div class="pin-dot" id="dot0"></div>
+      <div class="pin-dot" id="dot1"></div>
+      <div class="pin-dot" id="dot2"></div>
+      <div class="pin-dot" id="dot3"></div>
+    </div>
+    <div class="pin-error-msg" id="pinErrorMsg"></div>
+    <div class="pin-grid">
+      <button class="pin-key" onclick="pinTap('1')">1</button>
+      <button class="pin-key" onclick="pinTap('2')">2</button>
+      <button class="pin-key" onclick="pinTap('3')">3</button>
+      <button class="pin-key" onclick="pinTap('4')">4</button>
+      <button class="pin-key" onclick="pinTap('5')">5</button>
+      <button class="pin-key" onclick="pinTap('6')">6</button>
+      <button class="pin-key" onclick="pinTap('7')">7</button>
+      <button class="pin-key" onclick="pinTap('8')">8</button>
+      <button class="pin-key" onclick="pinTap('9')">9</button>
+      <button class="pin-key empty"></button>
+      <button class="pin-key" onclick="pinTap('0')">0</button>
+      <button class="pin-key del" onclick="pinDel()">⌫</button>
+    </div>
+    <button class="pin-cancel" onclick="pinCancel()">ביטול</button>
+  </div>
+</div>
+
+<input type="file" id="photoInput" accept="image/*">
+
+<script>
+// ── CONFIG ──
+const PARENT_PIN = '1234';
+
+const TASKS = [
+  {
+    id: 'dishes', name: 'שטיפת כלים', icon: '🍽️',
+    steps: [
+      { name: 'ניגשים לכיור',    hint: 'לך לכיור במטבח',        emoji: '🚶' },
+      { name: 'פותחים את הברז',  hint: 'סובב את הברז למים',      emoji: '🚰' },
+      { name: 'מרטיבים את הכלי', hint: 'תן מים על הצלחת',        emoji: '💧' },
+      { name: 'לוקחים ספוגית',   hint: 'קח את הספוגית',          emoji: '🧽' },
+      { name: 'שמים סבון',       hint: 'לחץ סבון על הספוגית',    emoji: '🫧' },
+      { name: 'משפשפים',         hint: 'שפשף היטב עם הספוגית',   emoji: '🍽️' },
+      { name: 'שוטפים מסבון',    hint: 'שטוף את כל הסבון',       emoji: '🚿' },
+      { name: 'מניחים על מתקן',  hint: 'שים את הכלי לייבוש',     emoji: '🗄️' },
+      { name: 'סוגרים ברז',      hint: 'סובב את הברז לסגור',     emoji: '🔒' },
+    ]
+  },
+  {
+    id: 'teeth', name: 'צחצוח שיניים', icon: '🦷',
+    steps: [
+      { name: 'הולכים לאמבטיה',  hint: 'לך לאמבטיה',             emoji: '🚶' },
+      { name: 'לוקחים מברשת',    hint: 'קח את מברשת השיניים',    emoji: '🪥' },
+      { name: 'שמים משחה',       hint: 'לחץ קצת משחה על המברשת', emoji: '🧴' },
+      { name: 'מרטיבים מברשת',   hint: 'הרטב את המברשת במים',    emoji: '💧' },
+      { name: 'מצחצחים שיניים',  hint: 'צחצח שתי דקות',          emoji: '✨' },
+      { name: 'שוטפים פה',       hint: 'קח מים בפה ורק',         emoji: '🌊' },
+      { name: 'יורקים ושוטפים',  hint: 'ירוק ושטוף פה',          emoji: '🚰' },
+      { name: 'שוטפים מברשת',    hint: 'שטוף את המברשת',         emoji: '🧹' },
+      { name: 'מחזירים מברשת',   hint: 'שים את המברשת במקומה',   emoji: '🗄️' },
+    ]
+  },
+  {
+    id: 'dress', name: 'לבוש בוקר', icon: '👕',
+    steps: [
+      { name: 'קמים מהמיטה',     hint: 'קום מהמיטה',                  emoji: '🛏️' },
+      { name: 'לוקחים תחתון',    hint: 'קח תחתון נקי',                emoji: '🩲' },
+      { name: 'לובשים תחתון',    hint: 'לבש את התחתון',               emoji: '✅' },
+      { name: 'לוקחים גרביים',   hint: 'קח זוג גרביים',               emoji: '🧦' },
+      { name: 'לובשים גרביים',   hint: 'לבש גרביים על שתי הרגליים',  emoji: '✅' },
+      { name: 'לוקחים חולצה',    hint: 'קח חולצה נקיה',               emoji: '👕' },
+      { name: 'לובשים חולצה',    hint: 'לבש את החולצה',               emoji: '✅' },
+      { name: 'לוקחים מכנסיים',  hint: 'קח מכנסיים',                  emoji: '👖' },
+      { name: 'לובשים מכנסיים',  hint: 'לבש את המכנסיים',             emoji: '✅' },
+    ]
+  }
+];
+
+// ── STATE ──
+let mode = 'child';
+let currentTaskIdx = 0;
+let pinInput = '';
+let pinCallback = null;
+let uploadingStep = null;
+const CIRC = 138;
+const PRAISES = ['מעולה!','כל הכבוד!','יופי!','נהדר!','אחלה!','ווואו!'];
+
+const taskState = TASKS.map(() => ({ completed: 0, done: false, customPhotos: {} }));
+
+// ── GREETING ──
+function setGreeting() {
+  const h = new Date().getHours();
+  const el = document.getElementById('greetingText');
+  if (h < 12) el.textContent = 'בוקר טוב! ☀️';
+  else if (h < 17) el.textContent = 'צהריים טובים! 🌤️';
+  else if (h < 21) el.textContent = 'ערב טוב! 🌙';
+  else el.textContent = 'לילה טוב! ⭐';
+}
+
+// ── NAVIGATION ──
+function goTo(screenId) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(screenId).classList.add('active');
+  window.scrollTo(0, 0);
+  if (screenId === 'progressScreen') buildProgressScreen();
+}
+
+function goHome() {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById('homeScreen').classList.add('active');
+  buildSummaryTasks();
+  window.scrollTo(0, 0);
+}
+
+function openSettings() {
+  showPin('הגדרות הורה', 'הכנס קוד סודי<br>כדי לפתוח הגדרות', () => {
+    goTo('settingsScreen');
+  });
+}
+
+// ── SPEECH ──
+function speak(text) {
+  if (!('speechSynthesis' in window)) return;
+  window.speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(text);
+  u.lang = 'he-IL'; u.rate = 0.82; u.pitch = 1.08;
+  window.speechSynthesis.speak(u);
+}
+
+// ── PIN ──
+function showPin(title, subtitle, onSuccess) {
+  pinInput = ''; pinCallback = onSuccess;
+  renderPinDots();
+  document.getElementById('pinErrorMsg').textContent = '';
+  document.getElementById('pinTitle').textContent = title;
+  document.getElementById('pinSubtitle').innerHTML = subtitle;
+  document.getElementById('pinOverlay').classList.add('show');
+}
+
+function pinTap(digit) {
+  if (pinInput.length >= 4) return;
+  pinInput += digit;
+  renderPinDots();
+  if (pinInput.length === 4) setTimeout(checkPin, 150);
+}
+function pinDel() {
+  pinInput = pinInput.slice(0, -1);
+  renderPinDots();
+  document.getElementById('pinErrorMsg').textContent = '';
+}
+function checkPin() {
+  if (pinInput === PARENT_PIN) {
+    document.getElementById('pinOverlay').classList.remove('show');
+    pinInput = ''; renderPinDots();
+    if (pinCallback) { pinCallback(); pinCallback = null; }
+  } else {
+    document.querySelectorAll('.pin-dot').forEach(d => d.classList.add('error'));
+    document.getElementById('pinErrorMsg').textContent = 'קוד שגוי, נסה שוב';
+    setTimeout(() => {
+      document.querySelectorAll('.pin-dot').forEach(d => d.classList.remove('error','filled'));
+      pinInput = '';
+    }, 700);
+  }
+}
+function pinCancel() {
+  pinInput = ''; pinCallback = null; renderPinDots();
+  document.getElementById('pinErrorMsg').textContent = '';
+  document.getElementById('pinOverlay').classList.remove('show');
+  document.getElementById('btnChild').classList.add('active');
+  document.getElementById('btnParent').classList.remove('active');
+}
+function renderPinDots() {
+  for (let i = 0; i < 4; i++) {
+    const d = document.getElementById('dot' + i);
+    if (!d.classList.contains('error')) d.classList.toggle('filled', i < pinInput.length);
+  }
+}
+
+// ── MODE ──
+function setMode(m) {
+  if (m === 'parent') {
+    showPin('מצב הורה', 'הכנס קוד סודי<br>כדי להיכנס למצב הורה', enterParentMode);
+  } else {
+    mode = 'child';
+    document.getElementById('btnChild').classList.add('active');
+    document.getElementById('btnParent').classList.remove('active');
+    document.getElementById('headerSub').textContent = 'לחץ על התמונה לשמוע את הצעד';
+    document.getElementById('parentBadge').style.display = 'none';
+    document.querySelectorAll('.upload-bar').forEach(b => b.style.display = 'none');
+    document.querySelectorAll('.done-btn').forEach(b => b.style.visibility = '');
+  }
+}
+function enterParentMode() {
+  mode = 'parent';
+  document.getElementById('btnParent').classList.add('active');
+  document.getElementById('btnChild').classList.remove('active');
+  document.getElementById('headerSub').textContent = 'לחץ על תמונה להחליפה';
+  document.getElementById('parentBadge').style.display = 'flex';
+  document.querySelectorAll('.upload-bar').forEach(b => b.style.display = 'flex');
+  document.querySelectorAll('.done-btn').forEach(b => b.style.visibility = 'hidden');
+}
+
+// ── HOME SUMMARY ──
+function buildSummaryTasks() {
+  const wrap = document.getElementById('summaryTasks');
+  wrap.innerHTML = '';
+  TASKS.forEach((task, i) => {
+    const state = taskState[i];
+    const div = document.createElement('div');
+    div.className = 'summary-task' + (state.done ? ' done-task' : '');
+    div.innerHTML = `
+      <div class="summary-task-icon">${state.done ? '✅' : task.icon}</div>
+      <div class="summary-task-name">${task.name}</div>
+      <div class="summary-task-prog">${state.completed}/${task.steps.length}</div>
+    `;
+    div.addEventListener('click', () => { goTo('tasksScreen'); switchTask(i); });
+    wrap.appendChild(div);
+  });
+}
+
+// ── TASK TABS ──
+function buildTaskTabs() {
+  const sel = document.getElementById('taskSelector');
+  sel.innerHTML = '';
+  TASKS.forEach((task, i) => {
+    const state = taskState[i];
+    const tab = document.createElement('div');
+    tab.className = 'task-tab' + (i === currentTaskIdx ? ' active' : '') + (state.done ? ' done-tab' : '');
+    tab.innerHTML = `
+      <div class="task-tab-icon">${state.done ? '✅' : task.icon}</div>
+      <div class="task-tab-name">${task.name}</div>
+      <div class="task-tab-prog">${state.completed}/${task.steps.length}</div>
+    `;
+    tab.addEventListener('click', () => switchTask(i));
+    sel.appendChild(tab);
+  });
+}
+
+function switchTask(i) {
+  currentTaskIdx = i;
+  const task = TASKS[i];
+  document.getElementById('headerTitle').textContent = task.icon + ' ' + task.name;
+  buildTaskTabs();
+  buildSteps();
+  updateProgress();
+  if (mode === 'parent') {
+    document.querySelectorAll('.upload-bar').forEach(b => b.style.display = 'flex');
+    document.querySelectorAll('.done-btn').forEach(b => b.style.visibility = 'hidden');
+  }
+}
+
+// ── BUILD STEPS ──
+function buildSteps() {
+  const task = TASKS[currentTaskIdx];
+  const state = taskState[currentTaskIdx];
+  const container = document.getElementById('stepsContainer');
+  container.innerHTML = '';
+
+  task.steps.forEach((step, i) => {
+    const isDone = i < state.completed;
+    const isActive = i === state.completed && !state.done;
+    const card = document.createElement('div');
+    card.className = 'card ' + (isDone ? 'done' : isActive ? 'active' : 'locked');
+    card.id = 'card-' + i;
+
+    const img = state.customPhotos[i]
+      ? `<img src="${state.customPhotos[i]}" alt="${step.name}">`
+      : `<span>${step.emoji}</span>`;
+
+    card.innerHTML = `
+      <div class="card-img">
+        <div class="img-display" id="imgDisplay-${i}">${img}</div>
+        <div class="upload-bar" style="display:none"><span>📸 החלף תמונה</span></div>
+        <div class="img-check"><svg viewBox="0 0 24 24"><path d="M4 12l5 5L20 7"/></svg></div>
+      </div>
+      <div class="card-body">
+        <div class="step-label">צעד ${i+1} מתוך ${task.steps.length}</div>
+        <div class="step-name">${step.name}</div>
+        <div class="step-hint">${step.hint}</div>
+      </div>
+      <div class="done-btn"><svg class="btn-check" viewBox="0 0 24 24"><path d="M4 12l5 5L20 7"/></svg></div>
+    `;
+
+    card.querySelector('.card-img').addEventListener('click', () => {
+      if (mode === 'parent') { triggerUpload(i); return; }
+      if (!card.classList.contains('locked')) speak(step.name + '. ' + step.hint);
+    });
+    card.querySelector('.upload-bar').addEventListener('click', e => { e.stopPropagation(); triggerUpload(i); });
+    card.querySelector('.done-btn').addEventListener('click', () => { if (mode !== 'parent') onDone(i); });
+    container.appendChild(card);
+  });
+
+  if (mode === 'parent') {
+    container.querySelectorAll('.upload-bar').forEach(b => b.style.display = 'flex');
+    container.querySelectorAll('.done-btn').forEach(b => b.style.visibility = 'hidden');
+  }
+}
+
+// ── UPLOAD ──
+function triggerUpload(i) {
+  uploadingStep = i;
+  document.getElementById('photoInput').click();
+}
+document.getElementById('photoInput').addEventListener('change', function() {
+  if (this.files && this.files[0] && uploadingStep !== null) {
+    const reader = new FileReader();
+    reader.onload = e => {
+      taskState[currentTaskIdx].customPhotos[uploadingStep] = e.target.result;
+      const d = document.getElementById('imgDisplay-' + uploadingStep);
+      if (d) d.innerHTML = `<img src="${e.target.result}" alt="תמונה אישית">`;
+      uploadingStep = null;
+    };
+    reader.readAsDataURL(this.files[0]);
+  }
+  this.value = '';
+});
+
+// ── DONE ──
+function onDone(i) {
+  const card = document.getElementById('card-' + i);
+  if (!card || !card.classList.contains('active')) return;
+  const state = taskState[currentTaskIdx];
+  const task = TASKS[currentTaskIdx];
+  card.classList.remove('active'); card.classList.add('done');
+  state.completed++;
+  updateProgress();
+  speak(PRAISES[Math.floor(Math.random() * PRAISES.length)]);
+  if (state.completed < task.steps.length) {
+    setTimeout(() => {
+      const next = document.getElementById('card-' + state.completed);
+      if (next) { next.classList.remove('locked'); next.classList.add('active'); next.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
+    }, 380);
+  } else {
+    state.done = true;
+    buildTaskTabs();
+    buildSummaryTasks();
+    setTimeout(showWin, 650);
+  }
+}
+
+// ── PROGRESS UI ──
+function updateProgress() {
+  const task = TASKS[currentTaskIdx];
+  const state = taskState[currentTaskIdx];
+  const pct = state.completed / task.steps.length;
+  document.getElementById('ringProg').style.strokeDashoffset = CIRC - pct * CIRC;
+  document.getElementById('ringNum').textContent = state.completed + '/' + task.steps.length;
+  document.getElementById('barFill').style.width = (pct * 100) + '%';
+  document.getElementById('barText').textContent = state.completed + ' מתוך ' + task.steps.length;
+}
+
+// ── PROGRESS SCREEN ──
+function buildProgressScreen() {
+  const body = document.getElementById('progressBody');
+  const totalSteps = TASKS.reduce((a, t) => a + t.steps.length, 0);
+  const doneSteps = taskState.reduce((a, s) => a + s.completed, 0);
+  const doneTasks = taskState.filter(s => s.done).length;
+
+  body.innerHTML = `
+    <div class="progress-section-title">סיכום יומי</div>
+    <div class="stats-row">
+      <div class="stat-card blue"><div class="stat-num">${TASKS.length}</div><div class="stat-label">משימות סה"כ</div></div>
+      <div class="stat-card green"><div class="stat-num">${doneTasks}</div><div class="stat-label">הושלמו</div></div>
+      <div class="stat-card orange"><div class="stat-num">${doneSteps}</div><div class="stat-label">צעדים עשיתי</div></div>
+    </div>
+    <div class="progress-section-title" style="margin-top:20px">פירוט משימות</div>
+    ${TASKS.map((task, i) => {
+      const state = taskState[i];
+      const pct = Math.round((state.completed / task.steps.length) * 100);
+      const badgeClass = state.done ? 'done' : state.completed > 0 ? 'in-progress' : 'not-started';
+      const badgeText = state.done ? '✅ הושלם' : state.completed > 0 ? '⏳ בתהליך' : '⭕ לא התחיל';
+      const barColor = state.done ? '#3DBE7A' : state.completed > 0 ? '#FF6B35' : '#DDD';
+      return `
+        <div class="progress-task-card" onclick="goTo('tasksScreen'); switchTask(${i})">
+          <div class="ptc-icon">${task.icon}</div>
+          <div class="ptc-info">
+            <div class="ptc-name">${task.name}</div>
+            <div class="ptc-steps">${state.completed} מתוך ${task.steps.length} צעדים</div>
+            <div class="ptc-bar"><div class="ptc-bar-fill" style="width:${pct}%;background:${barColor}"></div></div>
+          </div>
+          <div class="ptc-badge ${badgeClass}">${badgeText}</div>
+        </div>
+      `;
+    }).join('')}
+  `;
+}
+
+// ── WIN ──
+function showWin() {
+  const task = TASKS[currentTaskIdx];
+  document.getElementById('winStar').textContent = '⭐';
+  document.getElementById('winTitle').textContent = 'כל הכבוד!';
+  document.getElementById('winMsg').textContent = 'סיימת ' + task.name + '! אתה ממש גיבור! 🦸';
+  const nextIdx = TASKS.findIndex((t, i) => i > currentTaskIdx && !taskState[i].done);
+  const btn = document.getElementById('winBtn');
+  if (nextIdx !== -1) {
+    btn.textContent = TASKS[nextIdx].icon + ' ' + TASKS[nextIdx].name + ' ➡️';
+    btn.onclick = () => { document.getElementById('winScreen').classList.remove('show'); switchTask(nextIdx); };
+  } else {
+    btn.textContent = '🏆 סיימת הכל!';
+    btn.onclick = () => { document.getElementById('winScreen').classList.remove('show'); showAllDone(); };
+  }
+  document.getElementById('winScreen').classList.add('show');
+  spawnConfetti('confettiLayer');
+  speak('כל הכבוד! סיימת ' + task.name + '! אתה ממש גיבור!');
+}
+
+function showAllDone() {
+  document.getElementById('allDoneScreen').classList.add('show');
+  spawnConfetti('allConfettiLayer');
+  speak('וואו! סיימת את כל המשימות! אתה סופר גיבור!');
+}
+
+function spawnConfetti(id) {
+  const layer = document.getElementById(id);
+  layer.innerHTML = '';
+  const colors = ['#FFD700','#FF6B35','#3DBE7A','#FF4B8B','#5B8FFF','#FFAC6B','#A855F7'];
+  for (let i = 0; i < 65; i++) {
+    const c = document.createElement('div');
+    c.className = 'conf';
+    const s = 8 + Math.random() * 13;
+    c.style.cssText = `left:${Math.random()*100}%;top:${-20-Math.random()*60}px;width:${s}px;height:${s}px;background:${colors[i%colors.length]};border-radius:${Math.random()>.5?'50%':'3px'};animation-duration:${1.6+Math.random()*2}s;animation-delay:${Math.random()*.8}s;`;
+    layer.appendChild(c);
+  }
+}
+
+function resetConfirm() {
+  if (confirm('לאפס את כל המשימות?')) restartAll();
+}
+
+function restartAll() {
+  TASKS.forEach((t, i) => { taskState[i].completed = 0; taskState[i].done = false; });
+  document.getElementById('allDoneScreen').classList.remove('show');
+  document.getElementById('winScreen').classList.remove('show');
+  currentTaskIdx = 0;
+  buildTaskTabs();
+  switchTask(0);
+  buildSummaryTasks();
+  goHome();
+}
+
+// ── INIT ──
+setGreeting();
+buildSummaryTasks();
+buildTaskTabs();
+switchTask(0);
+</script>
+</body>
+</html>
